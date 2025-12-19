@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Technical Interview Prep - Wiki</title>
+    <!-- Tailwind CSS for Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & Babel for Logic -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .prose table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.875rem; border: 1px solid #e2e8f0; }
+        .prose th, .prose td { padding: 0.75rem; border: 1px solid #e2e8f0; text-align: left; }
+        .prose th { background-color: #f8fafc; font-weight: 700; }
+        .prose blockquote { border-left: 4px solid #cbd5e1; padding-left: 1rem; margin-left: 0; font-style: italic; color: #475569; }
+        /* Selection color */
+        ::selection { background: #dbeafe; }
+        /* Custom scrollbar for sidebar */
+        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        const STUDY_DATA = [
+          {
+            section: "GOOGLE ADS — ADVANCED",
+            items: [
+              {
+                id: "ga1",
+                question: "1. What's the difference between Target CPA, Target ROAS, and Maximize Conversions?",
+                answer: `Bid Strategy | How It Works | When to Use
+Target CPA | Sets bids to get as many conversions as possible at your target cost per acquisition | Lead gen, when you have a specific CPA goal (e.g., "I need leads at RM100 each")
+Target ROAS | Sets bids to maximize conversion value while achieving target return on ad spend | E-commerce, when you care about revenue per ringgit spent (e.g., "I need 4x return")
+Maximize Conversions | Spends full budget to get maximum number of conversions (no CPA target) | When volume matters more than efficiency, or when testing new campaigns
+Maximize Conversion Value | Spends full budget to get maximum conversion value (no ROAS target) | E-commerce when you want maximum revenue regardless of efficiency
+
+Key differences:
+Target CPA:
+Goal: Hit a specific cost per conversion
+Best for: Lead gen, subscriptions, fixed-value conversions
+Requires: At least 30 conversions in last 30 days (recommended)
+Risk: May limit volume if CPA target is too aggressive
+
+Target ROAS:
+Goal: Hit a specific return on ad spend
+Best for: E-commerce, variable transaction values
+Requires: At least 50 conversions in last 30 days (recommended)
+Risk: May limit volume if ROAS target is too high
+
+Maximize Conversions:
+Goal: Get as many conversions as possible
+Best for: New campaigns without enough data, or when scaling aggressively
+Risk: No efficiency control — CPA can spike if not monitored
+
+Follow-up: "How do you choose between them?"
+"I look at three factors:
+1. Conversion volume — Do I have enough data for smart bidding? (<30 conversions → start with Maximize Conversions)
+2. Business model — Lead gen → Target CPA; E-commerce → Target ROAS
+3. Goal — Efficiency → Target CPA/ROAS; Volume → Maximize Conversions
+I often start with Maximize Conversions to gather data, then switch to Target CPA/ROAS once I have 30-50+ conversions and a baseline CPA."`
+              },
+              {
+                id: "ga2",
+                question: "2. When would you use manual bidding vs smart bidding?",
+                answer: `Bidding Type | What It Is | Pros | Cons
+Manual CPC | You set max CPC for each keyword | Full control, predictable costs | Time-consuming, can't optimize in real-time
+Enhanced CPC | Manual with Google adjusting ±30% based on conversion likelihood | Some automation, still controlled | Limited optimization
+Smart Bidding | AI-driven (Target CPA, Target ROAS, Maximize Conversions, etc.) | Real-time optimization, uses signals you can't access | Less control, needs data, "black box"
+
+When to use Manual/Enhanced CPC:
+New accounts with <15 conversions/month
+Very low budgets where you need tight control
+Highly competitive niches where you want to control max bids
+Brand campaigns where you want 100% impression share
+When testing and you want to isolate variables
+
+When to use Smart Bidding:
+30+ conversions in last 30 days (more data = better performance)
+Scaling campaigns where manual optimization is impractical
+When using broad match (smart bidding + broad match work together)
+When you have clear conversion tracking and CPA/ROAS goals
+
+"My default is smart bidding for mature campaigns with enough data. But I'll use manual for brand campaigns where I want 100% impression share, or for new campaigns where I need to gather initial data before letting the algorithm take over."`
+              },
+              {
+                id: "ga3",
+                question: "3. How does Google Ads auction work?",
+                answer: `"Every time someone searches, Google runs an instant auction to decide which ads show and in what order."
+The auction process:
+Step | What Happens
+1. User searches | Query triggers ads with matching keywords
+2. Filtering | Google removes ineligible ads (budget exhausted, geo restrictions, disapproved)
+3. Ad Rank calculation | Each eligible ad gets an Ad Rank score
+4. Ranking | Ads ordered by Ad Rank (highest to lowest)
+5. Pricing | You pay just enough to beat the Ad Rank below you (not your max bid)
+
+The Ad Rank formula:
+Ad Rank = Max Bid × Quality Score × Expected Impact of Extensions
+
+Key points:
+You don't always pay your max bid — you pay the minimum needed to beat the next competitor
+Higher Quality Score = lower CPC for same position
+Ad Rank threshold exists — even if you're the only bidder, you must meet minimum quality standards
+
+Example:
+Advertiser A: Max bid RM10, Quality Score 8 → Ad Rank = 80
+Advertiser B: Max bid RM15, Quality Score 4 → Ad Rank = 60
+Advertiser A wins despite lower bid because of higher Quality Score`
+              },
+              {
+                id: "ga4",
+                question: "4. What is Ad Rank and how is it calculated?",
+                answer: `"Ad Rank determines your ad position and whether your ad shows at all."
+Ad Rank factors:
+Factor | Weight | What It Means
+Max Bid | High | How much you're willing to pay per click
+Quality Score | High | Expected CTR + Ad Relevance + Landing Page Experience
+Ad Rank Thresholds | Medium | Minimum quality bar to show in certain positions
+Auction Competitiveness | Medium | How competitive the auction is
+Context | Medium | User's device, location, time, search terms
+Expected Impact of Extensions | Lower | Sitelinks, callouts, etc. boost Ad Rank
+
+Simplified formula:
+Ad Rank = Bid × Quality Score × Extension Impact
+
+What this means practically:
+You can outrank competitors with lower bids if your Quality Score is higher
+A Quality Score of 10 vs 5 means you could pay half as much for the same position
+Extensions (sitelinks, callouts) give you a small Ad Rank boost
+
+"I focus on Quality Score improvement as much as bid management. A 2-point QS increase can reduce CPC by 20-30% — that's like getting free budget."`
+              },
+              {
+                id: "ga5",
+                question: "5. How do you use RSAs (Responsive Search Ads) effectively?",
+                answer: `"RSAs let you provide multiple headlines and descriptions, and Google tests combinations automatically."
+RSA structure:
+Up to 15 headlines (max 30 characters each)
+Up to 4 descriptions (max 90 characters each)
+Google shows 3 headlines + 2 descriptions at a time
+
+Best practices:
+Practice | Why
+Use all 15 headlines, 4 descriptions | More combinations = more testing = better optimization
+Vary your messaging | Don't repeat same message — test different angles (benefit, feature, urgency, social proof)
+Include keywords in 3-5 headlines | Improves relevance and Quality Score
+Pin sparingly | Only pin if legally required or brand-critical — pinning limits Google's testing
+Use unique headlines | Each headline should be different — Google will show any combination
+Make headlines work independently | Any headline might appear alone or with any other
+
+My headline strategy (15 headlines):
+1. Primary keyword (e.g., "Business Loans Malaysia")
+2. Secondary keyword (e.g., "SME Financing Solutions")
+3. Benefit 1 (e.g., "Approval in 24 Hours")
+4. Benefit 2 (e.g., "No Collateral Required")
+5. Benefit 3 (e.g., "Up to RM500K Available")
+6. CTA (e.g., "Apply Online Today")
+7. Trust (e.g., "Trusted by 10,000+ SMEs")
+8. Urgency (e.g., "Limited Time — Low Interest")
+9. Question (e.g., "Need Business Capital Fast?")
+10. Brand + Keyword (e.g., "[Brand] Business Loans") 
+11-15. Variations of above
+
+"I check the 'Combinations' report to see which headlines Google shows most, and 'Ad strength' as a guide — but performance matters more than ad strength score."`
+              },
+              {
+                id: "ga6",
+                question: "6. What are Performance Max campaigns and when would you use them?",
+                answer: `"Performance Max (PMax) is Google's AI-driven campaign type that runs across ALL Google inventory — Search, Display, YouTube, Gmail, Discover, Maps, Shopping — in one campaign."
+How it works:
+You provide: Goals, budget, audience signals, creative assets (text, images, videos)
+Google handles: Targeting, bidding, placements, creative combinations
+AI optimizes: Across all channels to maximize conversions
+
+When to use Performance Max:
+✅ Good For | ❌ Not Ideal For
+E-commerce with product feed | Brand awareness campaigns
+Businesses wanting full-funnel coverage | When you need granular control
+When you have strong conversion tracking | New accounts with limited data
+Scaling beyond Search campaigns | When you need detailed placement reporting
+Local businesses (local inventory ads) | When you want to optimize specific channels
+
+My approach:
+"I use PMax as a complement, not a replacement. I keep dedicated Search campaigns for high-intent keywords (especially brand), then let PMax find incremental conversions across other channels. I don't rely on PMax alone because it's a black box — limited reporting on where spend goes."
+
+PMax best practices:
+1. Strong audience signals (customer lists, website visitors)
+2. High-quality creative assets (images, videos)
+3. Clear conversion goals
+4. Run alongside Search campaigns (exclude brand from PMax)
+5. Monitor closely — cannibalization can occur`
+              },
+              {
+                id: "ga7",
+                question: "7. How do you approach Google Shopping campaigns?",
+                answer: `"Shopping campaigns show product listings with image, price, and merchant name — critical for e-commerce."
+Setup requirements:
+1. Google Merchant Center account
+2. Product feed (data about your products)
+3. Merchant Center linked to Google Ads
+4. Feed optimization (titles, descriptions, images, pricing)
+
+Campaign structure:
+Level | Best Practice
+Campaign | Separate by: product category, margin tier, brand vs non-brand, priority
+Ad Group | Group by product type or theme
+Product Groups | Subdivide by brand, category, custom labels
+
+My Shopping strategy:
+Campaign Type | Priority | Bid | Purpose
+Brand (high priority) | High | Lower bid | Catch brand searches cheaply
+Generic (medium priority) | Medium | Higher bid | Catch high-intent non-brand
+Catch-all (low priority) | Low | Lowest bid | Catch everything else
+
+Feed optimization (critical):
+Title: Include keyword + brand + key attributes (first 70 characters matter most)
+Description: Detailed, keyword-rich
+Images: High-quality, white background, product focused
+Price: Competitive, accurate
+Custom labels: Tag by margin, bestseller, sale for bid management
+
+"Shopping performance is 50% feed quality. A bad feed with great bids will underperform a great feed with average bids."`
+              },
+              {
+                id: "ga8",
+                question: "8. What's the difference between Standard Shopping and Performance Max?",
+                answer: `Aspect | Standard Shopping | Performance Max
+Inventory | Shopping placements only | All Google inventory (Shopping, Search, Display, YouTube, etc.)
+Control | High — set product groups, bids, negatives | Low — AI controls most decisions
+Reporting | Detailed — see queries, product performance | Limited — less visibility into what's working
+Targeting | Product groups, audiences | Audience signals (suggestions only)
+Negatives | Full negative keyword support | Limited negative support
+Creative | Product feed only | Feed + text + images + video
+Best for | Control, specific product strategies | Scale, full-funnel automation
+
+My recommendation:
+"For new e-commerce accounts, I start with Standard Shopping to understand what products and queries perform. Once I have baseline data, I test PMax to find incremental scale. I often run both — Standard Shopping for top performers with tight control, PMax for expansion.
+If a client wants maximum control and transparency, Standard Shopping. If they want scale and are OK with less visibility, PMax."`
+              },
+              {
+                id: "ga9",
+                question: "9. How do you structure YouTube ads campaigns?",
+                answer: `"YouTube campaign structure depends on objective and ad format:"
+Ad formats:
+Format | Length | Best For | Billing
+Skippable In-Stream | Any (skippable after 5 sec) | Awareness, consideration, conversions | CPV or CPM
+Non-Skippable In-Stream | 15-20 sec max | Brand messaging, reach | CPM
+Bumper Ads | 6 sec max | Awareness, reach, frequency | CPM
+In-Feed (Discovery) | Any | Consideration, engagement | CPC
+Shorts Ads | Up to 60 sec | Younger audiences, mobile | CPV/CPM
+
+My campaign structure:
+Campaign: YouTube - Awareness
+├── Ad Group: Skippable - Broad Audience
+├── Ad Group: Skippable - In-Market Audiences
+└── Ad Group: Bumper - Retargeting
+
+Campaign: YouTube - Consideration
+├── Ad Group: In-Feed - Custom Intent
+└── Ad Group: Skippable - Video Viewers
+
+Campaign: YouTube - Action/Conversions
+├── Ad Group: Skippable - Website Visitors
+└── Ad Group: Skippable - Customer Match
+
+Best practices:
+Separate campaigns by objective (awareness vs conversion)
+Hook in first 5 seconds (before skip button)
+Mobile-first creative (80%+ views on mobile)
+Include CTA overlay and end screen
+Test multiple video lengths (6s, 15s, 30s, 60s+)`
+              },
+              {
+                id: "ga10",
+                question: "10. What bid strategies work best for YouTube?",
+                answer: `Objective | Bid Strategy | Metric to Optimize
+Awareness/Reach | Target CPM, Maximize Reach | Impressions, reach, frequency
+Consideration | CPV (Cost Per View), Maximize Views | Views, view rate, watch time
+Conversions | Target CPA, Maximize Conversions | Conversions, CPA
+Influence consideration | Target CPV | Completed views
+
+My approach:
+"For awareness campaigns, I use Target CPM or Target CPV depending on whether I want impressions or completed views. For conversion-focused YouTube (which is harder), I use Target CPA with conversion-optimized audiences like remarketing lists or Customer Match.
+Key insight: YouTube for direct response is challenging — CPAs are usually 2-3x Search. I set expectations with clients that YouTube builds consideration and assists conversions, even if last-click attribution doesn't show it."`
+              },
+              {
+                id: "ga11",
+                question: "11. How do you handle branded vs non-branded keyword campaigns?",
+                answer: `"I ALWAYS separate brand and non-brand into different campaigns."
+Aspect | Brand Campaign | Non-Brand Campaign
+Keywords | Company name, product names, misspellings | Generic industry terms
+Intent | High — they're looking for you | Variable — may be researching
+CPC | Low (RM0.20-1.00 typically) | Higher (RM2-20+)
+Conversion Rate | High (10-30%+) | Lower (2-10%)
+ROAS | Very high (10x-50x) | Lower (2x-6x)
+Goal | Defend brand, 100% impression share | Acquire new customers
+
+Why separate:
+1. Brand inflates overall campaign metrics if mixed
+2. Different bid strategies (brand = Maximize Clicks or manual for 100% IS; non-brand = Target CPA)
+3. Different budgets (brand is cheap, non-brand is expensive)
+4. Clear performance tracking
+
+My brand campaign setup:
+Match types: Exact + Phrase for brand terms
+Bid strategy: Maximize Clicks with bid cap OR manual for 100% impression share
+Negative keywords: Exclude "jobs," "careers," "reviews" if not relevant
+Goal: Absolute top impression share > 95%
+
+"Some clients ask 'why pay for brand clicks if we rank #1 organically?' Data consistently shows brand ads prevent competitor conquesting and capture clicks that would otherwise go to competitors bidding on your brand."`
+              },
+              {
+                id: "ga12",
+                question: "12. What's impression share and why does it matter?",
+                answer: `"Impression Share = how often your ad shows vs. how often it could have shown."
+Formula:
+Impression Share = Impressions ÷ Total Eligible Impressions × 100
+
+Types of impression share:
+Metric | What It Tells You
+Search Impression Share | % of impressions received on Search
+Search Lost IS (Budget) | % lost due to budget constraints
+Search Lost IS (Rank) | % lost due to poor Ad Rank (bid or quality)
+Absolute Top IS | % of impressions in position #1
+Top IS | % of impressions in top positions (above organic)
+
+Why it matters:
+"Impression share tells me the opportunity I'm missing:
+Lost IS (Budget): I need more budget or better prioritization
+Lost IS (Rank): I need higher bids or better Quality Score
+For brand campaigns, I want 95%+ impression share — losing brand impressions to competitors is unacceptable. For non-brand, 60-80% is often acceptable depending on competition and budget."
+
+Benchmark targets:
+Campaign Type | Target Impression Share
+Brand | >95%
+High-intent non-brand | 70-90%
+Generic non-brand | 50-70%
+Competitive industries | 40-60% (realistic)`
+              },
+              {
+                id: "ga13",
+                question: "13. How do you use Google Ads scripts or automation rules?",
+                answer: `"Scripts and rules automate repetitive tasks and enable sophisticated management at scale."
+Automation Rules (built-in, easy):
+Rule Type | Example Use Case
+Pause/enable | Pause ads when CPA exceeds RM200
+Bid adjustments | Increase bid 20% when impression share drops below 80%
+Budget changes | Increase budget on weekends
+Alerts | Email me when CTR drops below 2%
+Scheduling | Enable promotional ads on sale dates
+
+Scripts (advanced, JavaScript-based):
+Script Use Case | What It Does
+Bid management | Adjust bids based on weather, time, inventory
+Reporting | Auto-generate reports, send to Slack/email
+Budget pacing | Ensure even spend throughout month
+Anomaly detection | Alert when metrics deviate from normal
+N-gram analysis | Find wasted spend patterns in search terms
+Quality Score tracking | Log QS changes over time
+Link checker | Alert when landing pages break
+
+My most-used automations:
+Budget alerts — Email when campaign is limited by budget
+Broken URL checker — Alert when landing pages return errors
+Search term mining — Flag high-spend/low-conversion queries
+Performance anomaly alerts — Alert when CPA spikes 50%+
+
+"I use rules for simple tasks and scripts for complex automation. Scripts can be found on Google's documentation or sites like brainlabsdigital.com/scripts."`
+              },
+              {
+                id: "ga14",
+                question: "14. What's your approach to negative keyword lists?",
+                answer: `"Negative keywords prevent your ads from showing on irrelevant searches — critical for budget efficiency."
+My negative keyword framework:
+List Type | Examples | Apply To
+Universal negatives | jobs, careers, salary, free, DIY, how to, what is | All campaigns
+Industry negatives | Competitor names (if not conquesting), unrelated services | All campaigns
+Campaign-specific | Terms that don't match campaign intent | Individual campaigns
+Mined negatives | From search term reports — irrelevant queries getting clicks | Ongoing
+
+My process:
+Frequency | Action
+Account setup | Add universal negative list to all campaigns
+Weekly | Review search term report, add negatives
+Monthly | Deep dive into search terms, look for patterns
+Quarterly | Audit negative lists for conflicts
+
+Negative match types:
+Type | Blocks
+Negative Broad | Queries containing all negative terms (any order)
+Negative Phrase | Queries containing exact phrase
+Negative Exact | Only that exact query
+
+"I use negative phrase and exact most often. Negative broad can accidentally block relevant queries. For example, negative broad 'free' would block 'interest-free loan' — which might be relevant."
+
+Pro tip:
+"I keep negative keyword lists at ACCOUNT level (Shared Library) for universal negatives, so they automatically apply to new campaigns. Campaign-level negatives for specific exclusions."`
+              },
+              {
+                id: "ga15",
+                question: "15. How do you handle competitor keyword bidding?",
+                answer: `"Competitor bidding = bidding on competitor brand names to capture their traffic."
+The debate:
+Pros | Cons
+Capture high-intent traffic | Higher CPCs (low Quality Score)
+Steal market share | Lower CTR (users wanted competitor)
+Gain awareness | Can start bidding wars
+Works for comparison searches | Legal/ethical grey area in some industries
+
+My approach:
+Factor | Decision
+Budget | Only if there's budget after covering brand + core non-brand
+Differentiation | Only if you have clear advantage to advertise
+Industry norms | If competitors bid on you, fair game to bid back
+Legal | Check trademark policies — can't use competitor name in ad copy
+
+If bidding on competitors:
+1. Separate campaign (don't mix with brand/non-brand)
+2. Lower expectations (CTR 2-3%, CVR lower than non-brand)
+3. Ad copy highlights YOUR differentiation (can't mention competitor name)
+4. Landing page must be relevant (comparison page often works)
+5. Monitor ROI — if CPA is 3x non-brand, may not be worth it
+
+"I test competitor bidding with limited budget. If CPA is within 1.5x of non-brand, I scale. If it's 3x+, I cut it. Some competitors are worth targeting (weak brands, bad UX), others aren't (strong brands with loyal customers)."`
+              }
+            ]
+          },
+          {
+            section: "META ADS — ADVANCED",
+            items: [
+              {
+                id: "fb1",
+                question: "1. What's the difference between CBO (Campaign Budget Optimization) and ABO (Ad Set Budget Optimization)?",
+                answer: `Aspect | CBO | ABO
+Budget level | Campaign | Ad Set
+Distribution | Meta distributes to best-performing ad sets | You control spend per ad set
+Control | Less — AI decides allocation | More — you decide allocation
+Best for | Scaling, letting AI optimize | Testing, specific budget needs
+Minimum spend | Can set minimums per ad set | Each ad set gets its budget
+
+CBO (Campaign Budget Optimization):
+Campaign Budget: RM1,000/day
+├── Ad Set 1: Gets RM600 (performing best)
+├── Ad Set 2: Gets RM300
+└── Ad Set 3: Gets RM100 (worst performer)
+
+ABO (Ad Set Budget Optimization):
+├── Ad Set 1: RM400/day budget
+├── Ad Set 2: RM400/day budget
+└── Ad Set 3: RM200/day budget
+
+When to use each:
+CBO | ABO
+Scaling proven campaigns | Testing new audiences
+When you trust the algorithm | When you need equal spend per audience
+3+ ad sets in a campaign | Different spend per audience intentionally
+Want maximum efficiency | Learning phase for new campaigns
+
+"I use ABO for testing to ensure each audience gets fair budget. Once I identify winners, I move to CBO and let Meta optimize allocation across proven ad sets."`
+              },
+              {
+                id: "fb2",
+                question: "2. When would you use Advantage+ campaigns?",
+                answer: `"Advantage+ is Meta's AI-powered campaign type that automates targeting, placements, and creative."
+Types of Advantage+:
+Type | What It Does | Best For
+Advantage+ Shopping | Automated e-commerce campaigns | E-commerce with catalog
+Advantage+ App | Automated app install campaigns | Mobile app promotion
+Advantage+ Audience | AI-expanded targeting within any campaign | Scaling beyond defined audiences
+Advantage+ Creative | Auto-enhances creative (brightness, templates) | Improving creative performance
+Advantage+ Placements | AI chooses placements | Most campaigns (default recommended)
+
+When to use Advantage+ Shopping:
+E-commerce with product catalog
+Strong conversion tracking (Pixel + CAPI)
+At least 50 purchases/week
+Want to scale with less manual management
+
+When NOT to use:
+New accounts with limited data
+When you need specific audience targeting
+When creative control is critical
+B2B or complex sales cycles
+
+"Advantage+ Shopping works well for established e-commerce accounts. For new accounts or complex businesses, I prefer manual campaigns with defined audiences until I understand what works."`
+              },
+              {
+                id: "fb3",
+                question: "3. What's Meta's \"Learning Phase\" and how do you manage it?",
+                answer: `"Learning Phase is when Meta's algorithm is gathering data to optimize delivery. Performance is unstable during this period."
+Learning Phase facts:
+Triggers: New campaign, ad set, or significant edit
+Duration: Until ~50 conversions per ad set (typically 7 days)
+Status: Shows "Learning" in Delivery column
+Performance: Volatile — CPA can be 2-3x normal
+
+What triggers Learning Phase reset:
+Editing bid/budget by >20%
+Changing targeting
+Changing creative
+Pausing for 7+ days
+Changing optimization event
+
+How to manage:
+Do | Don't
+Set realistic budgets for 50 conversions/week | Set tiny budgets that can't exit learning
+Batch edits together | Make small edits daily
+Wait 7 days before judging | Panic and change things after 2 days
+Start with broader audiences | Start with tiny audiences
+Use ABO for testing, CBO once proven | Mix testing and scaling in same campaign
+
+"I tell clients: learning phase is an investment. Performance looks bad initially, but the algorithm needs data. My rule: no major edits for 7 days unless something is catastrophically wrong (broken tracking, wrong landing page)."`
+              },
+              {
+                id: "fb4",
+                question: "4. How do you handle Aggregated Event Measurement (AEM)?",
+                answer: `"AEM is Meta's framework for tracking conversions in a privacy-first world, specifically for iOS 14.5+ users who opt out of tracking."
+What AEM does:
+Limits to 8 conversion events per domain
+Prioritizes events (if user converts multiple times, only top-priority event counted)
+Delays reporting up to 72 hours
+Uses modeled conversions for opted-out users
+
+My AEM setup process:
+Step | Action
+1 | Verify domain in Business Manager
+2 | Configure 8 priority events in Events Manager
+3 | Rank events by business importance (Purchase > AddToCart > ViewContent)
+4 | Implement Conversions API alongside Pixel
+5 | Accept that data will be incomplete and modeled
+
+Event prioritization example (e-commerce):
+Priority | Event
+1 (Highest) | Purchase
+2 | InitiateCheckout
+3 | AddToCart
+4 | AddPaymentInfo
+5 | ViewContent
+6 | Lead
+7 | CompleteRegistration
+8 | PageView
+
+"AEM means we're working with incomplete data. I set expectations with clients that reported conversions are 20-40% lower than actual due to iOS opt-outs. I cross-reference with GA4 and CRM data for true performance."`
+              },
+              {
+                id: "fb5",
+                question: "5. What are Advantage+ Audiences and when to use them?",
+                answer: `"Advantage+ Audience is Meta's AI-expanded targeting that starts with your audience suggestions but can go broader to find conversions."
+How it works:
+You provide "audience suggestions" (interests, lookalikes, custom audiences)
+Meta uses these as starting signals
+Algorithm can expand beyond your suggestions if it finds better-performing users
+
+Difference from old targeting:
+Old "Detailed Targeting" | Advantage+ Audience
+Strict — only shows to defined audience | Flexible — can expand beyond
+You control who sees ads | Algorithm optimizes for conversions
+May limit reach | Maximizes reach while optimizing
+
+When to use:
+Scaling campaigns where you trust the algorithm
+When defined audiences are exhausted
+Broad awareness campaigns
+When you have strong conversion data
+
+When NOT to use:
+Hyper-targeted B2B campaigns
+When you must reach specific demographics
+Testing specific audience hypotheses
+Very small budgets where control matters
+
+"I use Advantage+ Audience for scaling but with guardrails — I set audience controls (age, location, language minimums) and provide strong suggestions. For testing, I prefer defined audiences so I know exactly who's responding."`
+              },
+              {
+                id: "fb6",
+                question: "6. How do you approach catalog/dynamic product ads?",
+                answer: `"Dynamic Product Ads (DPA) automatically show relevant products from your catalog to users based on their behavior."
+Setup requirements:
+1. Product catalog in Commerce Manager
+2. Pixel with product events (ViewContent, AddToCart, Purchase with content_ids)
+3. Catalog connected to ad account
+4. Dynamic ad template
+
+Campaign types:
+Type | Audience | Use Case
+Retargeting DPA | Website visitors who viewed/added products | Recover abandoned carts, cross-sell
+Broad Audience DPA | Prospecting — similar to past purchasers | Acquire new customers
+
+My DPA structure:
+Campaign: DPA - Retargeting
+├── Ad Set: Viewed 7 days (exclude purchasers)
+├── Ad Set: Added to Cart 7 days (exclude purchasers)
+└── Ad Set: Viewed 8-30 days
+
+Campaign: DPA - Prospecting
+├── Ad Set: Broad audience (let Meta find buyers)
+└── Ad Set: Lookalike purchasers
+
+Best practices:
+Segment retargeting by recency (7 days vs 30 days)
+Exclude recent purchasers (7-14 days)
+Test different DPA templates (single image, carousel)
+Keep catalog feed updated (price, availability)
+Use product sets to feature bestsellers or high-margin items`
+              },
+              {
+                id: "fb7",
+                question: "7. How do you approach creative testing at scale?",
+                answer: `"Creative testing should be systematic, not random — I use a structured framework."
+My creative testing framework:
+Phase | Test | Variables
+Phase 1: Format | Which format works best? | Static vs Video vs Carousel vs UGC
+Phase 2: Hook | Which hook stops the scroll? | First 3 seconds of video, headline
+Phase 3: Message | Which message resonates? | Benefit A vs B vs C
+Phase 4: CTA | Which CTA converts? | Shop Now vs Learn More vs Get Offer
+Phase 5: Iteration | How do we improve winner? | Variations of best performer
+
+Testing structure:
+Testing Campaign (ABO - equal budget per ad set)
+├── Ad Set: Format Test
+│ ├── Ad 1: Static image
+│ ├── Ad 2: Video
+│ └── Ad 3: Carousel
+└── (Once winner found, new ad set for next test)
+
+Rules:
+1. Test one variable at a time
+2. Minimum RM100-200 per ad before judging
+3. Minimum 1,000 impressions per ad
+4. Statistical significance > gut feeling
+5. Winner becomes control for next test
+
+Velocity:
+"For active accounts, I test 3-5 new creatives per week, retiring losers and iterating on winners. Creative fatigue is real — I refresh every 2-4 weeks depending on frequency."`
+              },
+              {
+                id: "fb8",
+                question: "8. How do you use Meta's A/B test feature?",
+                answer: `"Meta's A/B test feature provides statistically rigorous testing with audience isolation."
+What it tests:
+Creative, Audience, Placements, Campaign-level variables
+
+How to set up:
+1. Go to Experiments in Ads Manager
+2. Choose "A/B Test"
+3. Select variable to test
+4. Set budget and duration (Meta recommends enough for 100+ conversions)
+5. Meta splits audience — no overlap, clean comparison
+6. Wait for statistical significance (Meta calculates)
+
+When to use A/B test vs ad-level testing:
+Meta A/B Test | Multiple Ads in Ad Set
+Audience is split — no overlap | Same audience sees all ads
+Statistically rigorous | Algorithm favors best performer
+Takes longer, needs more budget | Faster, but less "clean"
+Best for strategic tests | Best for creative volume testing
+
+"I use Meta's A/B test for big strategic decisions — like testing two completely different audiences or campaign structures. For creative testing at scale, I run multiple ads in the same ad set and let the algorithm pick winners faster."`
+              },
+              {
+                id: "fb9",
+                question: "9. What's the difference between reach and frequency campaigns?",
+                answer: `"Reach and Frequency campaigns let you plan and control exactly how many people see your ad and often."
+Aspect | Auction (Normal) | Reach and Frequency
+Buying type | Real-time auction | Reserved inventory
+Cost predictability | Variable CPM | Fixed CPM
+Reach control | Algorithm decides | You set exact reach goal
+Frequency control | Limited control | Set exact frequency cap
+Best for | Performance, flexibility | Brand campaigns, planned reach
+Minimum spend | No minimum | Higher minimums
+
+When to use Reach and Frequency:
+Brand awareness campaigns
+Product launches with specific reach goals
+When you need predictable costs for planning
+Controlling frequency strictly (e.g., "everyone sees ad exactly 3 times")
+
+When to use Auction:
+Performance/conversion campaigns
+When flexibility matters
+Lower budgets
+Ongoing campaigns
+
+"I use Reach and Frequency for brand campaigns where I want to guarantee X% of my target audience sees the ad Y times. For performance campaigns, I stick with auction for flexibility."`
+              },
+              {
+                id: "fb10",
+                question: "10. How do you structure campaigns for different objectives?",
+                answer: `"Campaign structure follows the funnel — different objectives for different stages."
+My structure by objective:
+AWARENESS
+├── Campaign: Reach (video views, brand awareness)
+│ ├── Ad Set: Broad audience
+│ └── Ad Set: Interest-based
+
+CONSIDERATION
+├── Campaign: Traffic / Engagement
+│ ├── Ad Set: Lookalikes
+│ └── Ad Set: Interest-based
+
+CONVERSION
+├── Campaign: Conversions (Purchase, Lead)
+│ ├── Ad Set: Lookalike 1%
+│ ├── Ad Set: Interest-based
+│ └── Ad Set: Broad (Advantage+)
+│
+├── Campaign: Retargeting
+│ ├── Ad Set: Website visitors 7 days
+│ ├── Ad Set: Add to cart 7 days
+│ └── Ad Set: Engaged 30 days
+
+RETENTION
+├── Campaign: Catalog Sales (cross-sell/upsell)
+│ └── Ad Set: Past purchasers
+
+Budget allocation by funnel:
+Stage | % of Budget | Objective
+Awareness | 10-20% | Reach, Video Views
+Consideration | 10-20% | Traffic, Engagement
+Conversion | 50-70% | Conversions, Catalog Sales
+Retention | 10-20% | Catalog Sales, Upsell
+
+"Most budgets should go to conversion campaigns. Awareness and consideration feed the funnel but shouldn't dominate spend unless it's a pure brand play."`
+              },
+              {
+                id: "fb11",
+                question: "11. How do you handle attribution window settings?",
+                answer: `"Attribution window = how long after seeing/clicking an ad Meta credits the conversion."
+Options:
+Window | Meaning
+7-day click | Conversion within 7 days of clicking ad
+1-day view | Conversion within 1 day of viewing (not clicking) ad
+7-day click, 1-day view | Default — counts both
+1-day click | Only conversions within 1 day of clicking
+
+Which to use:
+Scenario | Recommended Window
+E-commerce (impulse buys) | 7-day click, 1-day view
+High-ticket items | 7-day click, 1-day view (longer consideration)
+Strict attribution | 1-day click only (conservative)
+Comparing to GA4 | 1-day click (closer to GA's last-click)
+
+"I typically use 7-day click, 1-day view as the default — it captures the full user journey. If clients want conservative numbers that align with GA4, I switch to 1-day click and compare the difference."
+Important: Post-iOS 14, view-through attribution is less reliable due to tracking limitations. I weight click-through conversions more heavily.`
+              },
+              {
+                id: "fb12",
+                question: "12. What's your approach to creative fatigue and refresh cycles?",
+                answer: `"Creative fatigue = declining performance due to overexposure."
+Warning signs:
+Frequency > 3-4 (retargeting) or > 2 (prospecting)
+CTR declining 20%+ from peak
+CPM increasing
+CPA rising
+Negative comments on ads
+
+My refresh cycle:
+Campaign Type | Refresh Frequency
+Prospecting (large audience) | Every 3-4 weeks
+Retargeting (small audience) | Every 2 weeks
+High-frequency campaigns | Weekly
+Evergreen campaigns | Monthly review, refresh as needed
+
+Refresh strategy:
+Level of Refresh | When
+Minor iteration | Same concept, different text/CTA
+Visual refresh | Same message, new creative
+Full refresh | New concept, new creative
+
+"I don't wait for performance to crash. I proactively introduce new creatives before fatigue sets in. I keep 2-3 creative concepts in rotation and introduce new ones monthly."`
+              },
+              {
+                id: "fb13",
+                question: "13. How do you use Meta's breakdown reports?",
+                answer: `"Breakdown reports split performance by dimensions — essential for optimization insights."
+Key breakdowns I use:
+Breakdown | What It Tells Me
+Age | Which age groups convert best
+Gender | Male vs female performance
+Placement | Feed vs Stories vs Reels vs Audience Network
+Device | Mobile vs desktop
+Platform | Facebook vs Instagram vs Messenger
+Region | Geographic performance
+Time | Day of week, hour of day
+
+How I use breakdown data:
+Finding | Action
+Age 25-34 has 50% lower CPA | Increase bids for this age group
+Instagram Stories outperforms Feed | Create more Stories-optimized creative
+Mobile CPA is 2x desktop | Check mobile landing page experience
+Weekend performance is poor | Reduce weekend budgets
+
+Important caveat:
+"Breakdowns are directional, not prescriptive. If I see women convert better, I might create women-focused creative — but I don't exclude men entirely because the algorithm often finds pockets I can't see in breakdowns."`
+              },
+              {
+                id: "fb14",
+                question: "14. How do you approach influencer whitelisting?",
+                answer: `"Whitelisting (Branded Content Ads) = running ads through an influencer's account instead of your brand's account."
+How it works:
+1. Influencer grants you advertising access to their account
+2. You create ads that appear from their handle
+3. Ads show in feed as "Sponsored" from influencer
+4. You control targeting, budget, optimization
+
+Benefits:
+Benefit | Why
+Authenticity | Appears from creator, not brand — more trust
+Better performance | Often 20-50% better CTR/engagement
+Extended reach | Access their audience + your targeting
+Creative diversity | UGC-style content that feels native
+Social proof | "Creator X recommends this"
+
+My whitelisting approach:
+Step | Action
+1 | Select influencers aligned with brand
+2 | Negotiate whitelisting rights in contract
+3 | Have influencer create content (or approve brand-created)
+4 | Influencer grants access via Brand Collabs Manager
+5 | Run ads with their handle, your targeting
+6 | Test whitelisted vs brand ads head-to-head
+
+"I always test whitelisted ads against brand ads. Typically, whitelisted UGC outperforms polished brand creative by 30-50% — it feels more authentic in the feed."`
+              },
+              {
+                id: "fb15",
+                question: "15. What's your strategy for TikTok ads vs Meta ads?",
+                answer: `Aspect | Meta (Facebook/Instagram) | TikTok
+Audience | Broader age range, 25-55+ strong | Younger, 16-35 core
+Creative style | Polished + UGC both work | Native, raw, UGC mandatory
+Sound | Often viewed without sound | Sound-on is default (85%+)
+Format | Image + Video | Video only
+Attribution | More mature, Conversions API | Still improving
+CPMs | Higher, more competitive | Lower, but rising
+Intent | Mixed — social + shopping | Entertainment first
+Best for | Broad demographics, proven ROAS | Gen Z, trend-driven products, awareness
+
+My TikTok approach:
+Principle | Application
+Native creative | Don't repurpose Instagram ads — create TikTok-first
+Hook in 1 second | Even faster than Meta — or they scroll
+Trending sounds | Use trending audio to boost reach
+Creator-style | UGC, POV, tutorials, before/after outperform
+Spark Ads | Boost organic creator content as ads
+
+"TikTok is complementary, not a replacement for Meta. I use Meta for core performance (proven ROAS, better attribution), and TikTok for Gen Z acquisition, trend riding, and brand awareness. TikTok CPA is often 20-40% higher, but it reaches audiences Meta misses."`
+              }
+            ]
+          },
+          {
+            section: "SEO — ADVANCED",
+            items: [
+              {
+                id: "seo1",
+                question: "1. What are Core Web Vitals and how do you improve them?",
+                answer: `"Core Web Vitals are Google's page experience metrics — now a ranking factor."
+The three Core Web Vitals:
+Metric | What It Measures | Good Score | Tools
+LCP (Largest Contentful Paint) | Load time of main content | <2.5 seconds | PageSpeed Insights, GSC
+INP (Interaction to Next Paint) | Responsiveness to user input | <200 milliseconds | PageSpeed Insights
+CLS (Cumulative Layout Shift) | Visual stability (elements jumping around) | <0.1 | PageSpeed Insights
+Note: INP replaced FID (First Input Delay) in 2024
+
+How to improve:
+Metric | Common Issues | Fixes
+LCP | Large images, slow server, render-blocking resources | Compress images, use CDN, lazy load, optimize server response
+INP | Heavy JavaScript, slow event handlers | Reduce JS, break up long tasks, optimize event handlers
+CLS | Images without dimensions, dynamic content, late-loading fonts | Set explicit width/height on images, reserve space for ads, preload fonts
+
+My process:
+1. Check PageSpeed Insights for each template page
+2. Prioritize by traffic (fix homepage and top landing pages first)
+3. Address LCP first (biggest impact)
+4. Work with developers on technical fixes
+5. Monitor in GSC (Core Web Vitals report)
+
+"Core Web Vitals are a tiebreaker, not a dominant factor. If you're choosing between 'good' and 'perfect' CWV, spend that effort on content instead. But if you're failing CWV, fix it — it affects both rankings and user experience."`
+              },
+              {
+                id: "seo2",
+                question: "2. How do you approach E-E-A-T (Experience, Expertise, Authority, Trust)?",
+                answer: `"E-E-A-T is Google's framework for evaluating content quality — especially for YMYL (Your Money, Your Life) topics."
+What each letter means:
+Factor | What It Means | How to Demonstrate
+Experience | First-hand experience with topic | Personal stories, original photos, "I tested this"
+Expertise | Knowledge/skill in the field | Author credentials, depth of content, accurate information
+Authoritativeness | Recognized authority in the space | Backlinks, mentions, citations, industry recognition
+Trust | Site/author is trustworthy | HTTPS, clear contact info, accurate claims, good reputation
+
+How I build E-E-A-T:
+Tactic | What I Do
+Author pages | Create detailed author bios with credentials
+Bylines | Every article has author name, photo, bio link
+Citations | Link to authoritative sources (studies, .gov, .edu)
+Original research | Conduct surveys, share proprietary data
+Expert quotes | Include quotes from recognized experts
+About page | Detailed company/team information
+Contact info | Easy-to-find contact details
+Reviews/testimonials | Social proof and reputation signals
+Update dates | Show content is current and maintained
+
+"E-E-A-T isn't a direct ranking factor — it's a guideline for Google's quality raters. But sites that demonstrate E-E-A-T tend to perform better, especially in YMYL categories (health, finance, legal)."`
+              },
+              {
+                id: "seo3",
+                question: "3. What's your approach to local SEO?",
+                answer: `"Local SEO helps businesses rank for location-based searches and in Google Maps."
+Key ranking factors:
+Factor | Weight | Elements
+Google Business Profile | High | Complete profile, categories, posts, reviews
+Reviews | High | Quantity, quality, recency, responses
+On-page | Medium | Local keywords, NAP, location pages
+Links | Medium | Local citations, local site backlinks
+Behavioral | Medium | CTR, engagement, prominence
+
+My local SEO checklist:
+Area | Actions
+Google Business Profile | Claim, verify, complete all fields, add photos, post weekly
+NAP consistency | Name, Address, Phone identical everywhere
+Citations | Get listed in directories (Yelp, Yellow Pages, industry-specific)
+Reviews | Ask customers, respond to all reviews (positive and negative)
+Local content | Create location pages, local blog posts
+Local links | Partner with local businesses, sponsor local events
+Schema markup | LocalBusiness schema on website
+
+For multi-location businesses:
+1. Individual GBP for each location
+2. Dedicated location page per location on website
+3. Unique content per location (not duplicate)
+4. Location-specific reviews
+
+"Local SEO is won on Google Business Profile. I've seen businesses jump to the top 3 of Maps just by completing their profile, adding photos weekly, and actively managing reviews."`
+              },
+              {
+                id: "seo4",
+                question: "4. How do you handle international SEO (hreflang)?",
+                answer: `"International SEO helps you target users in different countries/languages without duplicate content issues."
+Hreflang tells Google:
+1. Which language/country each page is for
+2. Which pages are alternates of each other
+
+Implementation example:
+<link rel="alternate" hreflang="en-us" href="https://example.com/page" />
+<link rel="alternate" hreflang="en-gb" href="https://example.com/uk/page" />
+<link rel="alternate" hreflang="en-my" href="https://example.com/my/page" />
+<link rel="alternate" hreflang="x-default" href="https://example.com/page" />
+
+Key rules:
+Every page must reference itself + all alternates
+Hreflang must be reciprocal (A points to B, B points to A)
+x-default = fallback for users not matching any specified
+Use correct language-country codes (en-MY, not en-Malaysia)
+
+URL structure options:
+Structure | Example | Pros | Cons
+ccTLD | example.my, example.sg | Strong geo signal | Separate domains to manage
+Subdomain | my.example.com | Easy to set up | Weaker geo signal
+Subfolder | example.com/my/ | Single domain, easy management | Requires hreflang setup
+
+"I prefer subfolder structure (example.com/my/) for most clients — it consolidates domain authority. I use hreflang to signal country/language targeting and ensure GSC is set up with international targeting."`
+              },
+              {
+                id: "seo5",
+                question: "5. What's topical authority and how do you build it?",
+                answer: `"Topical authority = being recognized by Google as a comprehensive, trusted source on a topic."
+How Google sees it:
+1. Sites that cover a topic comprehensively rank better
+2. Depth + breadth of coverage signals expertise
+3. Internal linking creates topical clusters
+
+Pillar + Cluster model:
+PILLAR PAGE: "Business Loans Malaysia" (comprehensive guide)
+├── CLUSTER: "SME Loan Requirements"
+├── CLUSTER: "Business Loan Interest Rates"
+├── CLUSTER: "How to Apply for Business Loan"
+├── CLUSTER: "Business Loan vs Credit Line"
+├── CLUSTER: "Microfinancing for Small Business"
+└── All clusters link to pillar, pillar links to clusters
+
+How I build topical authority:
+Step | Action
+1 | Identify core topic areas for the business
+2 | Create comprehensive pillar page for each core topic
+3 | Map all related subtopics (keyword research)
+4 | Create cluster content for each subtopic
+5 | Interlink cluster to pillar and pillar to cluster
+6 | Update and expand content over time
+7 | Build backlinks to pillar pages
+
+"I've seen sites outrank higher-DA competitors by having superior topical depth. One comprehensive pillar page + 15 cluster articles beats 15 shallow, unconnected articles."`
+              },
+              {
+                id: "seo6",
+                question: "6. How do you approach SEO for JavaScript-heavy websites?",
+                answer: `"JavaScript SEO is challenging because Google must render JS to see content."
+The problem:
+1. Google crawls HTML first
+2. JavaScript content requires rendering (second wave)
+3. Rendering is resource-intensive — Google may not render all pages
+4. Dynamic content may not be indexed
+
+How I approach JS SEO:
+Step | Action
+1 | Check rendering: Use "URL Inspection" in GSC → View Rendered Page
+2 | Compare HTML vs Rendered: Ensure critical content appears in rendered version
+3 | Check indexation: site:domain.com to see what's indexed
+4 | Server-side rendering (SSR): Best solution — content in initial HTML
+5 | Pre-rendering: Serve static HTML to bots
+6 | Dynamic rendering: Different content to users vs Googlebot
+
+Best practices:
+Critical content should be in initial HTML (not JS-loaded)
+Use SSR or SSG (Static Site Generation) when possible
+Internal links should be crawlable <a href=""> not JavaScript-triggered
+Avoid infinite scroll — use pagination with crawlable links
+Check robots.txt isn't blocking JS files
+
+"If a site is built in React, Angular, or Vue with client-side rendering only, I push for SSR implementation. It's a development investment but critical for SEO. As a workaround, pre-rendering tools like Prerender.io can serve static HTML to bots."`
+              },
+              {
+                id: "seo7",
+                question: "7. What's your approach to entity SEO?",
+                answer: `"Entity SEO = optimizing for how Google understands entities (people, places, things, concepts) and their relationships."
+What are entities?
+Named things Google recognizes (brands, people, products, places)
+Connected in Google's Knowledge Graph
+Provide context beyond keywords
+
+How I optimize for entities:
+Tactic | Purpose
+Structured data (Schema) | Explicitly tell Google what entities are on the page
+Entity mentions | Include related entities naturally (e.g., mention "Neil Patel" on digital marketing pages)
+Wikipedia/Wikidata | For brands — having a Wikipedia page strengthens entity recognition
+Consistent branding | Same name, description across all platforms
+Knowledge Panel optimization | Claim and optimize Google Knowledge Panel
+Co-occurrence | Associate your brand with topic entities through content
+
+Schema types I commonly implement:
+Organization, Person, Product, LocalBusiness, Article, FAQ, HowTo, BreadcrumbList
+
+"Entity SEO is about helping Google understand what your site is about beyond keywords. I use Schema markup extensively and ensure brand consistency across all web properties."`
+              },
+              {
+                id: "seo8",
+                question: "8. How do you handle site migrations without losing rankings?",
+                answer: `"Site migrations are high-risk — poor execution can tank traffic 30-50%+."
+My site migration checklist:
+Phase | Actions
+Pre-migration | Full crawl of current site, benchmark rankings/traffic, map all URLs
+URL mapping | 1:1 mapping of old URLs to new URLs (no URL left behind)
+Redirects | Implement 301 redirects for every changed URL
+Technical check | Ensure new site has proper meta tags, canonical tags, sitemaps
+Staging review | Test new site thoroughly before launch
+Launch | Implement redirects, update sitemap, submit to GSC
+Post-migration | Monitor crawl errors, rankings, traffic daily for 4-6 weeks
+
+Critical rules:
+Do | Don't
+301 redirect every URL | 302 redirect (temporary) for permanent changes
+Keep URL structure similar if possible | Change URLs unnecessarily
+Maintain internal linking | Break internal links
+Update sitemap immediately | Leave old sitemap
+Notify GSC of address change (if domain change) | Forget to verify new domain in GSC
+Monitor for 6-8 weeks | Panic if rankings fluctuate for 2 weeks
+
+"I tell clients: expect 2-4 weeks of volatility. Rankings usually recover within 4-8 weeks if done correctly. The biggest mistake I see is incomplete redirect mapping — missing redirects = lost link equity."`
+              },
+              {
+                id: "seo9",
+                question: "9. How do you approach featured snippet optimization?",
+                answer: `"Featured snippets (position zero) are content pulled from your page to answer searches directly."
+Snippet types:
+Type | Format | Example
+Paragraph | Text answer (40-60 words) | "What is ROAS?"
+List | Numbered or bulleted list | "How to apply for business loan"
+Table | Comparison/data table | "iPhone 15 vs Samsung S24 specs"
+Video | YouTube video clip | "How to tie a tie"
+
+My optimization approach:
+Step | Action
+1 | Identify snippet opportunities (search your keywords, see if snippets exist)
+2 | Already ranking page 1? Snippet-optimize that page
+3 | Answer the question directly (40-60 words for paragraph, clear list for lists)
+4 | Use the question as a header (H2 or H3)
+5 | Follow immediately with concise answer
+6 | Format correctly (numbered list for steps, bullets for items, tables for comparisons)
+
+Example structure:
+<h2>What is ROAS?</h2>
+<p>ROAS (Return on Ad Spend) is a marketing metric that measures the revenue generated for every dollar spent on advertising. The formula is: Revenue ÷ Ad Spend. A ROAS of 4x means you generate $4 in revenue for every $1 spent on ads.</p>
+
+"Featured snippets are winnable even without #1 ranking — I've seen position 4-5 pages win snippets. The key is answering the question more clearly and concisely than competitors."`
+              },
+              {
+                id: "seo10",
+                question: "10. What's your strategy for YouTube SEO?",
+                answer: `"YouTube is the second-largest search engine — SEO principles apply."
+Ranking factors:
+Factor | Weight | Elements
+Watch time | High | Total minutes watched
+Engagement | High | Likes, comments, shares, subscribes
+CTR | High | Thumbnail click-through rate
+Keywords | Medium | Title, description, tags
+Relevance | Medium | Content matching search intent
+
+My YouTube SEO checklist:
+Element | Optimization
+Title | Keyword near start, compelling (under 60 characters visible)
+Thumbnail | Custom, high contrast, face, text overlay
+Description | Keyword in first 2 lines, 200+ words, links, timestamps
+Tags | Primary keyword + variations (10-15 tags)
+Captions | Upload transcript or SRT file
+Cards & End screens | Link to related videos (increases session time)
+Chapters | Add timestamps for sections
+
+Content strategy:
+1. Research YouTube keyword volume (TubeBuddy, vidIQ)
+2. Create for search intent + entertainment
+3. Hook in first 15 seconds (retention matters)
+4. Ask for engagement ("comment below," "subscribe")
+5. Consistent publishing schedule
+
+"YouTube SEO is 50% optimization, 50% watch time. A perfectly optimized video that people abandon after 30 seconds will never rank. I focus on thumbnails and intros first — if people don't click and stay, nothing else matters."`
+              },
+              {
+                id: "seo11",
+                question: "11. How do you use AI tools for SEO content?",
+                answer: `"AI is a powerful assistant, not a replacement for human expertise."
+How I use AI in SEO workflow:
+Use Case | Tools | How I Use It
+Keyword research | ChatGPT, Claude | Brainstorm related topics, questions, angles
+Content outlines | ChatGPT, Claude | Generate structure, headers, talking points
+First drafts | ChatGPT, Jasper | Initial draft that I heavily edit
+Meta descriptions | ChatGPT | Generate variations, pick best
+Schema markup | ChatGPT | Generate JSON-LD code
+Content briefs | SurferSEO, Clearscope | AI-powered optimization recommendations
+Editing/rewriting | Grammarly, Claude | Polish, clarity, tone adjustment
+
+What I DON'T do:
+1. Publish AI content without human editing
+2. Use AI for E-E-A-T content (health, finance, legal) without expert review
+3. Generate mass content purely for SEO
+4. Trust AI for facts without verification
+
+"Google's stance: AI content is fine if it's helpful. Low-quality AI spam will get penalized. I use AI to accelerate my process — research faster, draft faster — but every piece gets human expertise, original insights, and thorough editing."`
+              },
+              {
+                id: "seo12",
+                question: "12. What's your view on programmatic SEO?",
+                answer: `"Programmatic SEO = creating many pages at scale using templates + data."
+Examples:
+Airbnb: "Vacation rentals in [City]"
+Yelp: "Best [Category] in [City]"
+Job boards: "[Job Title] jobs in [Location]"
+
+When it works:
+1. Genuine search demand for each page
+2. Unique, valuable data for each page
+3. Good template that provides real value
+4. Proper internal linking and navigation
+
+When it fails:
+1. Thin content (just filling template with no real value)
+2. Keyword stuffing
+3. No unique value per page
+4. Creating pages no one searches for
+
+My approach:
+Step | Action
+1 | Identify scalable keyword pattern with proven demand
+2 | Ensure I have unique, valuable data for each page
+3 | Design template that provides genuine user value
+4 | Build with proper canonical tags, pagination, navigation
+5 | Start small (100 pages), measure, then scale
+6 | Monitor indexation and rankings closely
+
+"Programmatic SEO is powerful but risky. Google's Helpful Content Update targets thin, template-based content. I only do programmatic when I have genuinely useful data to populate each page — not just to fill keyword gaps."`
+              },
+              {
+                id: "seo13",
+                question: "13. How do you approach log file analysis?",
+                answer: `"Log file analysis = examining server logs to see how Googlebot actually crawls your site."
+What logs reveal:
+Which pages Googlebot visits, Crawl frequency per page, Response codes (200, 301, 404, 500), Crawl budget usage, Pages Google ignores, Unusual bot behavior
+
+When to use log analysis:
+Large sites (10,000+ pages), Indexation problems, New site launches/migrations, Crawl budget concerns, Diagnosing technical SEO issues
+
+Key insights I look for:
+Insight | What It Means
+Crawl frequency by page | High-value pages should be crawled often
+Orphan pages getting crawled | Googlebot finds pages via XML sitemap but no internal links
+Wasted crawl budget | Bot crawling low-value pages (tag pages, paginated archives)
+404/500 errors | Technical issues Google encounters
+Slow response times | Server performance issues affecting crawl
+
+Tools: Screaming Frog Log Analyzer, Splunk, Botify, JetOctopus
+
+"Log file analysis is advanced SEO — most clients don't need it. I use it for large e-commerce sites or when diagnosing serious indexation issues that GSC doesn't explain."`
+              },
+              {
+                id: "seo14",
+                question: "14. What's your process for content pruning?",
+                answer: `"Content pruning = removing or improving low-performing content to improve site quality."
+Why prune:
+Thin/low-quality pages hurt site-wide rankings (Helpful Content Update)
+Crawl budget wasted on poor pages
+Users find outdated content
+Consolidate authority on fewer, better pages
+
+My pruning process:
+Step | Action
+1 | Export all pages with traffic data (GA4) and ranking data (GSC)
+2 | Identify candidates: low traffic, low rankings, outdated, thin
+3 | Categorize: Keep, Update, Consolidate, Delete
+4 | Execute decisions: Update if potential, Consolidate via 301, Delete via 410 if no value
+5 | Implement changes gradually, monitor impact
+
+Pruning criteria:
+Metric | Threshold
+Traffic | <10 sessions in 12 months
+Impressions | <100 in 12 months
+Backlinks | 0 referring domains
+Age | 2+ years old with no updates
+Word count | <300 words (thin)
+
+"I've seen sites improve overall rankings 20-30% after pruning hundreds of thin pages. Google rewards sites that prioritize quality over quantity."`
+              },
+              {
+                id: "seo15",
+                question: "15. How do you balance SEO with UX?",
+                answer: `"SEO and UX should work together, not against each other."
+Where they align:
+Fast page speed, Mobile-friendly, Clear navigation, Quality content
+
+Where they conflict (and how I resolve):
+Conflict | Resolution
+Long-form content vs concise UX | Use expandable sections, jump links, clear formatting
+Keyword density vs natural language | Write naturally, ensure keywords appear — don't force
+Internal links vs clean design | Contextual links within content, not forced footer blocks
+Above-the-fold content vs CTAs | Balance — hero section can have both CTA and value prop
+Pop-ups vs Google penalties | Avoid intrusive interstitials, use timed or exit-intent
+
+My principle:
+"User experience IS SEO. If users bounce because the page is slow, cluttered, or unhelpful — rankings will follow. I optimize for users first, search engines second. Google's algorithm increasingly measures user satisfaction signals (dwell time, bounce rate, engagement)."`
+              }
+            ]
+          },
+          {
+            section: "ANALYTICS & DATA — ADVANCED",
+            items: [
+              {
+                id: "da1",
+                question: "1. How do you set up cross-domain tracking in GA4?",
+                answer: `"Cross-domain tracking ensures users aren't counted as new sessions when moving between your domains."
+When you need it:
+1. Main site → checkout on different domain
+2. Multiple brand sites sharing analytics
+3. Subdomains treated as separate (rare in GA4)
+
+GA4 setup:
+Step | Action
+1 | Go to Admin → Data Streams → Select stream
+2 | Configure Tag Settings → Configure Domains
+3 | Add all domains that should share user session
+4 | Example: example.com, checkout.example.com, shop.example.com
+5 | Test: Navigate between domains, check if user_id/session persists
+
+Important notes:
+GA4 handles cross-domain better than UA (via linker parameter)
+Ensure all domains have GA4 tag installed
+Check referral exclusions aren't blocking your own domains
+Test with GA4 DebugView
+
+"Common mistake: forgetting to add all domains, then wondering why 'checkout.example.com' shows as a referral source. Cross-domain must include every domain in the user journey."`
+              },
+              {
+                id: "da2",
+                question: "2. What's data layer and how do you use it?",
+                answer: `"A data layer is a JavaScript object that stores information to be passed to GTM (or other tools)."
+What it does:
+Stores structured data on the page (product info, user info, events)
+GTM reads from data layer to fire tags
+Separates data from presentation
+
+Example data layer:
+window.dataLayer = window.dataLayer || [];
+dataLayer.push({
+ 'event': 'purchase',
+ 'ecommerce': {
+ 'transaction_id': 'T12345',
+ 'value': 150.00,
+ 'currency': 'MYR',
+ 'items': [{
+ 'item_id': 'SKU123',
+ 'item_name': 'Blue Shirt',
+ 'price': 75.00,
+ 'quantity': 2
+ }]
+ }
+});
+
+How I use it:
+E-commerce tracking, Form submissions, User attributes, Custom events
+
+Benefits:
+Clean data collection, Easier for developers, GTM integration, Future-proof
+
+"I always push for proper data layer implementation. Scraping data from page elements is fragile — one design change breaks tracking. Data layer is robust and scalable."`
+              },
+              {
+                id: "da3",
+                question: "3. How do you build custom reports in GA4?",
+                answer: `"GA4's Explorations feature allows custom analysis beyond standard reports."
+Exploration types:
+Type | Use Case
+Free-form | Custom tables with any dimensions/metrics
+Funnel exploration | Visualize user flow through conversion steps
+Path exploration | See how users navigate the site
+Segment overlap | Compare audiences
+Cohort analysis | Track user groups over time
+User lifetime | Analyze user value over time
+
+My common custom reports:
+Report | Purpose
+Conversion by landing page | Which pages drive conversions
+Funnel by device | Where mobile vs desktop drops off
+User journey paths | How users navigate to conversion
+Segment comparison | Converters vs non-converters behavior
+Campaign performance | Source/medium with conversion metrics
+
+How to build:
+1. Go to Explore → Create new
+2. Choose template (Free-form for most)
+3. Add dimensions (rows) and metrics (values)
+4. Apply segments, filters, date range
+5. Visualize as table, chart, or scatterplot
+6. Save and share
+
+"I build monthly Explorations for each client — typically landing page performance, funnel analysis, and campaign breakdown. These go beyond standard reports to answer specific business questions."`
+              },
+              {
+                id: "da4",
+                question: "4. What's the difference between users, sessions, and events in GA4?",
+                answer: `Metric | Definition | Example
+Users | Unique individuals (browser/device) | One person visiting from one device = 1 user
+Sessions | Group of user interactions within time frame | User visits, leaves, returns 40 min later = 2 sessions
+Events | Individual interactions | Page view, click, purchase, scroll = separate events
+
+GA4 specifics:
+Aspect | Detail
+User types | Total users, Active users, New users
+Session timeout | 30 minutes of inactivity by default
+Event-based model | Everything is an event (even page views)
+User identification | Device ID → User ID → Google Signals (if enabled)
+
+Relationships:
+1 User → Can have many Sessions
+1 Session → Can have many Events
+
+"GA4's shift to event-based tracking means thinking differently. Instead of 'pageviews,' think 'events' — and events can be page_view, scroll, click, purchase, or any custom event you define."`
+              },
+              {
+                id: "da5",
+                question: "5. How do you use BigQuery with GA4?",
+                answer: `"BigQuery integration gives you raw GA4 data for advanced analysis."
+Why BigQuery:
+Access raw, unsampled data, Custom queries, Join with other data sources, Long-term data storage, Advanced SQL analysis
+
+Common use cases:
+Use Case | What I Do
+User journey analysis | Query event sequences per user
+Attribution modeling | Build custom attribution logic
+Cohort analysis | Track user behavior over time
+Funnel analysis | Custom conversion paths
+Data joins | Combine GA4 with CRM, ad data
+Historical data | Access data beyond 14-month retention
+
+Setup:
+1. GA4 Admin → BigQuery Links
+2. Connect to Google Cloud project
+3. Enable daily export (free) or streaming (paid)
+4. Data appears in BigQuery within 24 hours
+
+"BigQuery is advanced — most clients don't need it. I use it for large enterprise clients who need unsampled data, custom attribution, or joining GA4 with their data warehouse."`
+              },
+              {
+                id: "da6",
+                question: "6. How do you build a marketing attribution model?",
+                answer: `"Attribution modeling assigns credit for conversions to touchpoints in the customer journey."
+Common models:
+Model | How Credit is Assigned
+Last Click | 100% to final touchpoint
+First Click | 100% to first touchpoint
+Linear | Equal credit to all touchpoints
+Time Decay | More credit to recent touchpoints
+Position-Based | 40% first, 40% last, 20% middle
+Data-Driven | AI assigns based on actual data patterns
+
+How I build/choose:
+Step | Action
+1 | Understand the business (sales cycle length, touchpoints)
+2 | Implement consistent UTM tracking across all channels
+3 | Use GA4's model comparison to see how models differ
+4 | If volume is high (1000+ conversions/month), use Data-Driven
+5 | For lower volume, Position-Based is a good balance
+6 | Supplement with incrementality testing
+
+"There's no 'perfect' attribution model. Last-click undervalues awareness, first-click undervalues closing. I explain trade-offs to clients and recommend data-driven if they have volume, otherwise position-based for a balanced view."`
+              },
+              {
+                id: "da7",
+                question: "7. What's incrementality testing and how do you do it?",
+                answer: `"Incrementality testing measures the TRUE impact of marketing — would conversion have happened anyway?"
+Why it matters:
+Attribution shows correlation, not causation; Some conversions happen organically; Incrementality shows TRUE lift.
+
+Methods:
+Method | How It Works
+Geo experiments | Run ads in some regions, not others, compare results
+Holdout tests | Randomly exclude % of audience from ads, compare conversion
+Conversion lift (Meta/Google) | Platform's built-in incrementality testing
+Pre/post analysis | Compare performance before and after campaign (less reliable)
+
+Example — Facebook conversion lift:
+1. Set up conversion lift study in Meta
+2. Meta holds out a control group (no ads)
+3. Compare conversions in exposed vs control group
+Result: "Ads caused 25% lift in conversions"
+
+My approach:
+1. Identify key question: "Is this channel actually driving incremental revenue?"
+2. Choose test method (geo or holdout typically)
+3. Ensure statistical significance (need sufficient volume)
+4. Run for 2-4 weeks minimum
+5. Calculate incrementality: (Test conversions - Control conversions) / Control
+
+"Incrementality is the 'gold standard' but difficult to do well. I recommend it for major budget decisions — before cutting or doubling a channel, test its true incremental impact."`
+              },
+              {
+                id: "da8",
+                question: "8. How do you measure brand lift?",
+                answer: `"Brand lift measures the impact of advertising on brand metrics — awareness, consideration, preference."
+What brand lift measures:
+Metric | Question
+Ad recall | "Do you remember seeing this ad?"
+Brand awareness | "Have you heard of [Brand]?"
+Consideration | "Would you consider buying from [Brand]?"
+Purchase intent | "How likely are you to purchase from [Brand]?"
+Favorability | "How favorable is your opinion of [Brand]?"
+
+How to measure:
+Method | How It Works
+Platform studies (Google/Meta) | Built-in brand lift studies with control/exposed surveys
+Third-party surveys | Survey tools before/after campaign
+Search lift | Compare branded search volume before/after
+Social listening | Monitor brand mentions and sentiment
+
+"Brand lift is essential for awareness campaigns where conversions aren't the goal. I use platform brand lift studies when available — they're free and provide control/exposed comparison."`
+              },
+              {
+                id: "da9",
+                question: "9. What's marketing mix modeling (MMM)?",
+                answer: `"Marketing Mix Modeling uses statistical analysis to measure each channel's contribution to business outcomes."
+What it does:
+Analyzes historical data, Quantifies ROI of each channel, Accounts for external factors (seasonality, economy), Helps optimize budget.
+
+Difference from Attribution:
+Aspect | Attribution | MMM
+Data level | Individual user | Aggregate
+Time frame | Recent | Years of history
+Channels | Digital (trackable) | All (including TV, OOH, radio)
+Privacy impact | Affected by tracking | Not affected
+Speed | Real-time | Slower (monthly/quarterly)
+
+When to use MMM:
+Large brands with offline media spend, Need to measure untrackable channels, Long-term strategic view, Budget > RM5M/year.
+
+"MMM is for enterprise clients with multi-million budgets across online and offline channels. For most clients, I rely on multi-touch attribution and incrementality testing. MMM complements these for strategic planning."`
+              },
+              {
+                id: "da10",
+                question: "10. How do you use data visualization for client reports?",
+                answer: `"Good visualization makes data actionable. Bad visualization creates confusion."
+My visualization principles:
+Principle | Application
+Right chart for the data | Trends → Line, Comparison → Bar, Composition → Pie
+Clear labels | Every chart has title, axis labels, legend
+Minimal clutter | Remove gridlines, borders, redundant elements
+Consistent colors | Same color = same metric across all charts
+Lead with insight | Chart title = the takeaway, not just "Sales by Month"
+
+Tools: Looker Studio (Data Studio), Google Sheets, Supermetrics, PowerPoint/Slides.
+
+My report structure:
+Section | Visualization
+Executive summary | Scorecard — big numbers, arrows, red/green
+Performance trends | Line charts — MoM, YoY comparisons
+Channel breakdown | Bar charts — performance by channel
+Top/bottom performers | Tables — best and worst campaigns/keywords
+Recommendations | Bullet points — actionable next steps
+
+"I always start reports with the 'so what' — what does this data mean for the client's business? Beautiful charts mean nothing if the client doesn't understand what to do next."`
+              }
+            ]
+          },
+          {
+            section: "AI & INDUSTRY TRENDS",
+            items: [
+              {
+                id: "ai1",
+                question: "1. How is AI changing performance marketing?",
+                answer: `"AI is transforming almost every aspect of performance marketing — from targeting to creative to optimization."
+Key changes:
+Area | How AI is Changing It
+Targeting | Algorithm-driven audiences (Advantage+, PMax) outperforming manual
+Bidding | Smart bidding (Target CPA, ROAS) standard; manual bidding declining
+Creative | AI-generated images, copy, video; tools like Midjourney, DALL-E
+Content | AI writing assistants (ChatGPT, Jasper) for content creation
+Analytics | AI-powered insights, anomaly detection, predictive analytics
+Personalization | Dynamic creative optimization at scale
+Chatbots | AI-powered customer service affecting conversion
+
+Impact on our roles:
+Old Focus | New Focus
+Manual bid management | Strategy and oversight
+Detailed targeting | Creative quality and signals
+Keyword lists | Audience understanding
+Reporting | Insights and recommendations
+
+"AI isn't replacing performance marketers — it's changing what we do. Less time on tactical execution (AI handles that), more time on strategy, creative direction, and interpreting results. Marketers who leverage AI will outperform those who ignore it."`
+              },
+              {
+                id: "ai2",
+                question: "2. How do you use AI tools in your workflow?",
+                answer: `"I use AI as an accelerator, not a replacement."
+My AI toolkit:
+Task | Tool | How I Use It
+Research | ChatGPT, Claude, Perplexity | Competitor research, market analysis
+Content drafts | ChatGPT, Claude | First drafts of blog posts, ad copy variations
+Copywriting | ChatGPT, Jasper | Generate ad copy variations, headlines
+SEO optimization | SurferSEO, Clearscope | Content optimization recommendations
+Creative | Midjourney, DALL-E, Canva AI | Generate image concepts, variations
+Code/scripts | ChatGPT, Claude | Write Google Ads scripts, analysis macros
+Analysis | ChatGPT, Claude | Interpret data, find patterns, summarize reports
+
+My AI rules:
+1. Always verify — AI makes mistakes, especially with facts
+2. Human editing — AI drafts need human expertise and polish
+3. Original thinking — Use AI to accelerate, not to think for me
+4. Transparency — I don't pass off AI work as purely original
+
+"AI saves me 3-5 hours per week on tasks like drafting, research, and coding. That time goes to strategy and client relationship — things AI can't do."`
+              },
+              {
+                id: "ai3",
+                question: "3. What's your view on AI-generated content for SEO?",
+                answer: `"AI content CAN work for SEO, but it requires human expertise to be effective."
+Google's stance:
+1. "Helpful content" is what matters, regardless of how it's created
+2. AI spam (mass-produced, low-quality) will be penalized
+3. Quality, expertise, and value are the criteria
+
+When AI content works:
+Used as first draft with heavy human editing, Combined with original insights, Fact-checked, Adds unique value.
+
+When AI content fails:
+Published directly without editing, Lacks E-E-A-T signals, Factually incorrect, Mass-produced without value.
+
+"I use AI to accelerate content creation — but every piece gets human expertise, fact-checking, and original insights added. Pure AI content lacks the experience and expertise Google wants, especially for competitive topics."`
+              },
+              {
+                id: "ai4",
+                question: "4. How do you stay updated with Google algorithm changes?",
+                answer: `"Algorithm updates can significantly impact rankings — staying informed is essential."
+My sources: Google Search Central Blog, Google SearchLiaison (Twitter/X), Search Engine Journal, Search Engine Land, Ahrefs/SEMrush Blog, SEO Twitter/X, MozCast / SEMrush Sensor.
+
+My monitoring routine:
+Daily: Skim Twitter/X; Weekly: Read major updates; Monthly: Deep dive; Quarterly: Assess strategy impact.
+
+When algorithm update hits:
+1. Don't panic — wait 2 weeks for dust to settle
+2. Check volatility trackers (SEMrush Sensor, MozCast)
+3. Monitor client rankings and traffic
+4. Read analysis from trusted sources
+5. Assess if affected and why
+6. Adjust strategy if needed
+
+"Most algorithm updates don't require immediate action. I focus on sustainable, quality-focused SEO — sites built on solid foundations weather updates better than those chasing shortcuts."`
+              },
+              {
+                id: "ai5",
+                question: "5. What privacy changes are affecting digital marketing?",
+                answer: `"Privacy is reshaping digital marketing fundamentally — less tracking, more modeling."
+Major changes:
+Change | Impact
+iOS 14.5 ATT | ~75% opt out; FB targeting/attribution degraded
+Cookie deprecation | Third-party cookies phasing out (delayed to 2025+)
+GDPR/PDPA | Consent requirements for tracking in EU and Malaysia
+GA4 data retention | Default 2 months, max 14 months
+Platform restrictions | Detailed targeting options being removed
+
+How I'm adapting:
+Challenge | Solution
+Tracking gaps | Implement Conversions API (server-side tracking)
+Attribution issues | Use multiple sources (platform + GA4 + CRM)
+Targeting limitations | Focus on creative and first-party data
+Audience building | Build first-party lists (email, phone)
+Measurement | Incrementality testing, marketing mix modeling
+
+"The era of 1:1 tracking is ending. Performance marketers need to adapt — less reliance on platform data, more on first-party data, modeling, and incrementality. Creative and offer become more important when targeting is less precise."`
+              },
+              {
+                id: "ai6",
+                question: "6. How do you handle cookie deprecation?",
+                answer: `"Third-party cookies are going away — here's how I'm preparing clients."
+What changes:
+Third-party cookies used for cross-site tracking and retargeting are being blocked/phased out. Retargeting and attribution are impacted.
+
+Strategies:
+1. First-party data: Build email lists, customer databases
+2. Server-side tracking: Implement CAPI (Facebook), server-side GTM
+3. Contextual targeting: Target based on content, not user behavior
+4. CRM integration: Upload customer lists for matching
+5. Enhanced conversions: Google's enhanced conversions for better tracking
+
+"Clients who have invested in first-party data will have a competitive advantage. I'm pushing clients to build email lists, customer accounts, and CRM data now — before cookies disappear completely."`
+              },
+              {
+                id: "ai7",
+                question: "7. What's your view on first-party data strategy?",
+                answer: `"First-party data is the most valuable asset in post-cookie marketing."
+What is first-party data: Data collected directly from your customers (Email, phone, purchase history, behavior).
+
+How to build: Email collection, Account creation, Loyalty programs, Gated content, Surveys/quizzes.
+
+How to use:
+Custom Audiences: Upload lists to Facebook/Google
+Lookalikes: Build lookalike audiences from best customers
+Retargeting: Email/SMS marketing
+Personalization: Segment and personalize messaging
+Attribution: Match conversions back to customers
+
+"I tell clients: your email list and customer database are your most valuable marketing assets. In a privacy-first world, brands with strong first-party data relationships will outperform those relying on third-party targeting."`
+              },
+              {
+                id: "ai8",
+                question: "8. How is ChatGPT affecting search behavior?",
+                answer: `"AI chatbots are changing how people search — but the impact on SEO is still evolving."
+Observed changes:
+1. Direct answers: Users get answers from ChatGPT instead of Google
+2. Less simple queries: Basic informational queries shift to AI
+3. Research behavior: Users research with ChatGPT, then search specifics
+4. Zero-click answers: Google's AI Overviews provide answers directly
+
+Impact on SEO:
+Informational traffic may decline → Focus on transactional intent
+Featured snippets more important → Optimize for AI Overviews
+Content depth matters more → AI summarizes comprehensive content
+E-E-A-T becomes critical → Original expertise AI can't replicate
+
+"I don't think ChatGPT kills SEO — it changes it. Basic informational queries may decline, but transactional searches, local searches, and branded searches aren't going away. I'm focusing on content that AI would cite as a source, not content AI makes redundant."`
+              },
+              {
+                id: "ai9",
+                question: "9. What's your prediction for SEO in 2025?",
+                answer: `"SEO will continue to evolve, but fundamentals remain."
+My predictions:
+AI Overviews: Being cited in AI summaries becomes the new goal
+E-E-A-T: Experience and expertise become dominant differentiators
+Video SEO: YouTube and video results dominate more SERPs
+Brand authority: Branded searches and entity recognition matter more
+Technical SEO: Site experience remains foundational
+
+What stays the same:
+Quality content wins, User experience matters, Technical foundation required, Backlinks signal authority.
+
+"The SEO practitioners who thrive will be those who focus on genuinely helpful content, strong E-E-A-T signals, and excellent user experience. Shortcuts and manipulation will become even less effective as AI improves at detecting quality."`
+              },
+              {
+                id: "ai10",
+                question: "10. What emerging channels are you watching?",
+                answer: `"Staying ahead means watching where attention is shifting."
+Channels I'm watching:
+1. TikTok Shop: commerce integration growing rapidly
+2. YouTube Shorts: Short-form video on world's 2nd largest engine
+3. Reddit Ads: highly engaged communities
+4. Connected TV (CTV): Streaming ads becoming measurable
+5. WhatsApp Business: commerce features expanding in Asia
+6. Pinterest: High purchase intent
+7. AI-integrated search: Perplexity — new SERP landscape
+
+"I'm particularly bullish on TikTok for younger demographics, Connected TV for mass reach with better targeting than traditional TV, and Reddit for niche B2B audiences. But I always test with small budgets before recommending major investment."`
+              }
+            ]
+          },
+          {
+            section: "FINAL CHEAT SHEET",
+            items: [
+              {
+                id: "cs1",
+                question: "KEY NUMBERS TO MEMORIZE",
+                answer: `Metric | Good | Great | Industry Average
+CTR (Search) | >3% | >5% | 1.9%
+CTR (Display) | >0.5% | >1% | 0.35%
+CTR (Facebook) | >1% | >2% | 0.9%
+Quality Score | 7+ | 8-10 | 5-6
+Conversion Rate (E-commerce) | >2% | >4% | 1.8%
+Conversion Rate (Lead Gen) | >5% | >10% | 3-5%
+ROAS (E-commerce) | 3x+ | 5x+ | 2-3x
+CPC (Search - competitive) | RM5-15 | - | Varies
+CPM (Facebook) | RM15-30 | - | Varies
+Frequency (before fatigue) | <3 | <2 | -
+Page Load Speed | <3s | <2s | 4-5s
+Bounce Rate | <50% | <40% | 50-70%
+Email Open Rate | >20% | >30% | 18%
+Email CTR | >3% | >5% | 2.6%`
+              }
+            ]
+          }
+        ];
+
+        /**
+         * Smart Text Highlighter
+         */
+        const HighlightedText = ({ text, searchTerms }) => {
+          if (!searchTerms.length || !text) return <>{text}</>;
+          const escapedTerms = searchTerms
+            .filter(term => term.length > 0)
+            .map(term => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+          if (!escapedTerms.length) return <>{text}</>;
+          const regex = new RegExp(`(${escapedTerms.join('|')})`, 'gi');
+          const parts = text.split(regex);
+          return (
+            <>
+              {parts.map((part, i) => 
+                regex.test(part) ? (
+                  <mark key={i} className="bg-yellow-200 text-slate-900 px-0.5 rounded-sm shadow-sm">{part}</mark>
+                ) : part
+              )}
+            </>
+          );
+        };
+
+        /**
+         * Smart Component to render structured data from raw strings
+         */
+        const SmartRenderer = ({ content, searchTerms }) => {
+          const lines = content.split('\n');
+          const elements = [];
+          let tableRows = [];
+
+          const flushTable = (key) => {
+            if (tableRows.length > 0) {
+              elements.push(
+                <div key={`table-${key}`} className="my-6 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <table className="w-full text-sm border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200">
+                        {tableRows[0].map((cell, idx) => (
+                          <th key={idx} className="p-3 font-semibold text-slate-700 text-left">
+                            <HighlightedText text={cell.trim()} searchTerms={searchTerms} />
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {tableRows.slice(1).map((row, rIdx) => (
+                        <tr key={rIdx} className="hover:bg-slate-50/50 transition-colors">
+                          {row.map((cell, cIdx) => (
+                            <td key={cIdx} className="p-3 text-slate-600">
+                              <HighlightedText text={cell.trim()} searchTerms={searchTerms} />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+              tableRows = [];
+            }
+          };
+
+          lines.forEach((line, index) => {
+            if (line.includes('|')) {
+              tableRows.push(line.split('|'));
+              return;
+            } else {
+              flushTable(index);
+            }
+
+            if (line.toLowerCase().startsWith('formula:')) {
+              elements.push(
+                <div key={index} className="my-4 bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl">
+                  <div className="text-xs font-bold text-blue-600 uppercase tracking-widest mb-1 flex items-center gap-2">
+                    <i data-lucide="trending-up" className="w-3.5 h-3.5"></i> Calculation
+                  </div>
+                  <div className="text-blue-900 font-mono text-lg font-bold">
+                    <HighlightedText text={line} searchTerms={searchTerms} />
+                  </div>
+                </div>
+              );
+              return;
+            }
+
+            if (line.toLowerCase().startsWith('example:')) {
+              elements.push(
+                <div key={index} className="mt-4 mb-2 text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                  <i data-lucide="lightbulb" className="w-3.5 h-3.5"></i> Practical Example
+                </div>
+              );
+              return;
+            }
+
+            if (line.toLowerCase().includes('follow-up')) {
+              elements.push(
+                <div key={index} className="mt-8 mb-4 bg-purple-50 p-4 rounded-xl border border-purple-100 flex gap-4">
+                  <div className="bg-purple-500 text-white p-2 rounded-lg h-fit">
+                    <i data-lucide="message-square" className="w-[18px] h-[18px]"></i>
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-purple-600 uppercase mb-1">Potential Interview Question</div>
+                    <p className="text-purple-900 font-semibold italic">
+                      <HighlightedText text={line} searchTerms={searchTerms} />
+                    </p>
+                  </div>
+                </div>
+              );
+              return;
+            }
+
+            if (line.trim().startsWith('"')) {
+              elements.push(
+                <blockquote key={index} className="my-4 border-l-2 border-slate-300 pl-4 italic text-slate-600">
+                  <HighlightedText text={line} searchTerms={searchTerms} />
+                </blockquote>
+              );
+              return;
+            }
+
+            if (line.trim()) {
+              elements.push(
+                <p key={index} className="mb-2 text-slate-700 leading-relaxed">
+                  <HighlightedText text={line} searchTerms={searchTerms} />
+                </p>
+              );
+            } else {
+              elements.push(<div key={index} className="h-4" />);
+            }
+          });
+
+          flushTable('end');
+          return <div className="space-y-1">{elements}</div>;
+        };
+
+        function App() {
+          const [searchTerm, setSearchTerm] = useState('');
+          const [isSidebarOpen, setSidebarOpen] = useState(false);
+          const [activeId, setActiveId] = useState(null);
+
+          useEffect(() => {
+            if (typeof lucide !== 'undefined') {
+              lucide.createIcons();
+            }
+          });
+
+          const searchKeywords = useMemo(() => {
+            return searchTerm.trim().split(/\s+/).filter(t => t.length > 0);
+          }, [searchTerm]);
+
+          const filteredData = useMemo(() => {
+            if (!searchTerm.trim()) return STUDY_DATA;
+            return STUDY_DATA.map(section => ({
+              ...section,
+              items: section.items.filter(item => {
+                const content = (item.question + ' ' + item.answer).toLowerCase();
+                return searchKeywords.every(k => content.includes(k.toLowerCase()));
+              })
+            })).filter(section => section.items.length > 0);
+          }, [searchTerm, searchKeywords]);
+
+          const scrollToSection = (id) => {
+            const el = document.getElementById(id);
+            if (el) {
+              const offset = 100;
+              const bodyRect = document.body.getBoundingClientRect().top;
+              const elementRect = el.getBoundingClientRect().top;
+              const elementPosition = elementRect - bodyRect;
+              const offsetPosition = elementPosition - offset;
+              window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+              setSidebarOpen(false);
+              setActiveId(id);
+            }
+          };
+
+          return (
+            <div className="min-h-screen bg-white flex flex-col font-sans text-slate-900 selection:bg-blue-100">
+              {/* Header */}
+              <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+                <div className="max-w-screen-2xl mx-auto px-6 h-16 flex items-center gap-6">
+                  <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 -ml-2 hover:bg-slate-100 rounded-lg">
+                    <i data-lucide="menu" className="w-5 h-5"></i>
+                  </button>
+                  
+                  <div className="flex items-center gap-3 min-w-max">
+                    <div className="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white">
+                        <i data-lucide="book" className="w-4 h-4"></i>
+                    </div>
+                    <span className="font-bold text-lg tracking-tight hidden sm:inline uppercase">Advanced Prep Wiki</span>
+                  </div>
+
+                  <div className="flex-1 relative group">
+                    <i data-lucide="search" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors w-[18px] h-[18px]"></i>
+                    <input
+                      type="text"
+                      placeholder="Search advanced bid strategies, SEO, analytics..."
+                      className="w-full pl-11 pr-4 py-2.5 bg-slate-100 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all text-sm font-medium"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </header>
+
+              <div className="max-w-screen-2xl mx-auto w-full flex-1 flex">
+                {/* Sidebar Navigation */}
+                <aside className={`
+                  fixed inset-y-0 left-0 z-[60] w-80 bg-white border-r border-slate-200 p-6 
+                  transform transition-transform lg:sticky lg:top-16 lg:h-[calc(100vh-64px)] lg:translate-x-0
+                  ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+                `}>
+                  <div className="flex items-center justify-between mb-8 lg:hidden">
+                    <span className="font-bold text-xl uppercase tracking-tighter">Topic List</span>
+                    <button onClick={() => setSidebarOpen(false)} className="p-2 hover:bg-slate-100 rounded-lg">
+                        <i data-lucide="x" className="w-5 h-5"></i>
+                    </button>
+                  </div>
+
+                  <nav className="space-y-8 overflow-y-auto pr-2 h-full lg:h-[calc(100vh-140px)] sidebar-scroll">
+                    {STUDY_DATA.map((section) => (
+                      <div key={section.section}>
+                        <h4 className="text-[11px] font-black text-slate-900 uppercase tracking-[0.15em] mb-4 px-3 bg-slate-50 py-2 rounded-lg border border-slate-100 shadow-sm">
+                          {section.section}
+                        </h4>
+                        <div className="space-y-1.5">
+                          {section.items.map((item) => {
+                             const numPart = item.question.split('. ')[0];
+                             const textPart = item.question.split('. ')[1] || item.question;
+                             return (
+                              <button
+                                key={item.id}
+                                onClick={() => scrollToSection(item.id)}
+                                className={`
+                                  w-full text-left px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-all flex items-start gap-2.5 group
+                                  ${activeId === item.id ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}
+                                `}
+                              >
+                                <span className="flex-shrink-0 opacity-60 tabular-nums">
+                                  {numPart})
+                                </span>
+                                <span className="leading-relaxed break-words whitespace-normal">
+                                  {textPart}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </nav>
+                </aside>
+
+                {/* Main Content */}
+                <main className="flex-1 px-6 lg:px-16 py-12 bg-slate-50/30">
+                  {filteredData.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-32 text-center">
+                      <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm border border-slate-200">
+                        <i data-lucide="search" className="text-slate-300 w-8 h-8"></i>
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900">No matches found for "{searchTerm}"</h3>
+                      <p className="text-slate-500 mt-2">Try broader keywords or browse the sidebar.</p>
+                      <button onClick={() => setSearchTerm('')} className="mt-6 px-6 py-2 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800 transition-colors">
+                        Clear filters
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="max-w-3xl mx-auto space-y-24">
+                      {filteredData.map((section) => (
+                        <div key={section.section} className="space-y-12">
+                          <div className="border-b-2 border-slate-900 pb-4 inline-block">
+                            <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">{section.section}</h2>
+                          </div>
+
+                          <div className="space-y-20">
+                            {section.items.map((item) => (
+                              <article key={item.id} id={item.id} className="scroll-mt-24 group">
+                                <header className="mb-6">
+                                  <div className="flex items-center gap-2 text-blue-600 mb-3 font-mono text-[10px] font-bold uppercase tracking-widest">
+                                    <i data-lucide="hash" className="w-3 h-3"></i> ADVANCED TECHNICAL RESOURCE
+                                  </div>
+                                  <h3 className="text-3xl font-black text-slate-900 tracking-tight leading-[1.15]">
+                                    <HighlightedText text={item.question.split('. ')[1] || item.question} searchTerms={searchKeywords} />
+                                  </h3>
+                                </header>
+
+                                <div className="border-l-4 border-slate-200 pl-8 ml-1 py-1 transition-colors group-hover:border-blue-500/20">
+                                  <SmartRenderer content={item.answer} searchTerms={searchKeywords} />
+                                </div>
+                              </article>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </main>
+              </div>
+
+              {isSidebarOpen && <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
